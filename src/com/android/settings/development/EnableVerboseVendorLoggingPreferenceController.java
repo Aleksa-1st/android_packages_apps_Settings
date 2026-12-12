@@ -135,26 +135,9 @@ public class EnableVerboseVendorLoggingPreferenceController
     /** Return a {@IDumpstateDevice} instance or null if service is not available. */
     @VisibleForTesting
     @Nullable IDumpstateDevice getDumpstateDeviceService() {
-        IDumpstateDevice service = null;
-        try {
-            service = android.hardware.dumpstate.V1_1.IDumpstateDevice
-                    .getService(true /* retry */);
-            mDumpstateHalVersion = DUMPSTATE_HAL_VERSION_1_1;
-        } catch (NoSuchElementException | RemoteException e) {
-        }
-
-        if (service == null) {
-            try {
-                service = android.hardware.dumpstate.V1_0.IDumpstateDevice
-                        .getService(true /* retry */);
-                mDumpstateHalVersion = DUMPSTATE_HAL_VERSION_1_0;
-            } catch (NoSuchElementException | RemoteException e) {
-            }
-        }
-
-        if (service == null) {
-            mDumpstateHalVersion = DUMPSTATE_HAL_VERSION_UNKNOWN;
-        }
-        return service;
+        // SM-T560 has no dumpstate HAL. Even a non-retrying service lookup
+        // waits for a lazy HAL start, blocking the developer options UI.
+        mDumpstateHalVersion = DUMPSTATE_HAL_VERSION_UNKNOWN;
+        return null;
     }
 }
